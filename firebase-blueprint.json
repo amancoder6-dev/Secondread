@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "lead": {
+      "title": "Lead",
+      "description": "Founding user early-access email capture signups",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Visitor email address",
+          "maxLength": 254,
+          "minLength": 5
+        },
+        "source": {
+          "type": "string",
+          "description": "CTA source location on landing page",
+          "maxLength": 50
+        },
+        "pricingTier": {
+          "type": "string",
+          "description": "Selected pricing tier name if initiated from pricing card",
+          "maxLength": 50
+        },
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase User ID if signed in"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Creation ISO timestamp"
+        }
+      },
+      "required": ["email", "timestamp", "source"]
+    },
+    "briefing": {
+      "title": "Repo Briefing",
+      "description": "Saved code audit briefing per user repository",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase User ID"
+        },
+        "repoUrl": {
+          "type": "string",
+          "description": "GitHub Repository URL"
+        },
+        "isPrivate": {
+          "type": "boolean",
+          "description": "Whether repository is private"
+        },
+        "findings": {
+          "type": "array",
+          "description": "Audit findings array"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": ["userId", "repoUrl", "createdAt"]
+    },
+    "launchHqSettings": {
+      "title": "Launch HQ Settings",
+      "description": "Owner configuration, checklist state, live URL, and visitor stats for Launch HQ",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the claimed app owner"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Email of the claimed app owner"
+        },
+        "claimedAt": {
+          "type": "string",
+          "description": "Timestamp when owner claimed Launch HQ"
+        },
+        "liveUrl": {
+          "type": "string",
+          "description": "Custom live app URL for share kit replacement"
+        },
+        "checklist": {
+          "type": "object",
+          "description": "Map of item keys to boolean completion status"
+        },
+        "visitors": {
+          "type": "number",
+          "description": "Approximate total visitors entered by owner"
+        }
+      },
+      "required": ["ownerUid", "claimedAt"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": {
+        "$ref": "#/entities/lead"
+      },
+      "description": "Collection of captured prospective founding-user leads"
+    },
+    "/briefings/{briefingId}": {
+      "schema": {
+        "$ref": "#/entities/briefing"
+      },
+      "description": "User saved repo briefings"
+    },
+    "/settings/launch_hq": {
+      "schema": {
+        "$ref": "#/entities/launchHqSettings"
+      },
+      "description": "Single document holding owner UID, checklist state, and visitor metrics"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Secondread",
+  "description": "Plain-English code audit for founders who built their app with AI tools like Lovable, Bolt, or Replit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper function to verify owner UID stored in settings/launch_hq
+    function isOwner() {
+      return request.auth != null && 
+        exists(/databases/$(database)/documents/settings/launch_hq) &&
+        get(/databases/$(database)/documents/settings/launch_hq).data.ownerUid == request.auth.uid;
+    }
+
+    // Launch HQ settings document
+    match /settings/launch_hq {
+      // Allow read if authenticated to verify owner identity
+      allow read: if request.auth != null;
+      // Allow creation only if document does not exist yet (first account to sign in claims ownership)
+      allow create: if request.auth != null
+                    && !exists(/databases/$(database)/documents/settings/launch_hq)
+                    && request.resource.data.ownerUid == request.auth.uid;
+      // Allow updates only by the claimed owner
+      allow update: if request.auth != null
+                    && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Leads collection for early-access signups
+    match /leads/{leadId} {
+      // Anonymous and authenticated visitors can submit signups
+      allow create: if request.resource.data.email is string
+                    && request.resource.data.email.size() >= 5
+                    && request.resource.data.email.size() <= 254;
+      // Only the verified owner can read the leads feed
+      allow read: if isOwner();
+      allow update, delete: if false;
+    }
+
+    // User Saved Briefings
+    match /briefings/{briefingId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+
